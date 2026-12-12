@@ -12,14 +12,6 @@ class Hangman:
         self.mistakes = 0
         self.max_mistakes = 6
         self.get_word()
-        
-    
-    def print_man(self):
-        pass
-
-        
-    def add_part(self):
-        pass
 
     def check_lose(self):
         if self.mistakes == 6:
@@ -53,8 +45,6 @@ class Hangman:
 
 
     def check_guess(self, guess, game):
-        #if len(guess) == 1 and guess not in self.word:#move this to game.py
-            #self.guess_letters.append(guess)
         if len(guess) == 1:
             #put the letter into the right spot and checks if its in the word more than once
             if guess in self.word:

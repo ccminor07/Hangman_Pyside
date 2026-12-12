@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QMainWindow, QLabel, QPushButton, QWidget, QVBoxLayout, QLineEdit, QGridLayout
 from PySide6.QtCore import Qt
 from game import Hangman
-import game
+from PySide6.QtGui import QFont
 
 
 class MainWindow(QMainWindow):
@@ -30,6 +30,9 @@ class MainWindow(QMainWindow):
 
         self.word_label = QLabel("")
         self.word_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        font = self.word_label.font()
+        font.setPointSize(30)
+        self.word_label.setFont(font)
         
         self.guess_input = QLineEdit()
         self.guess_input.setPlaceholderText("Type a letter or word")
@@ -42,9 +45,6 @@ class MainWindow(QMainWindow):
 
         self.guesses = QLabel("")
         self.guesses.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.mistakes_label = QLabel("")
-        self.mistakes_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.win_label = QLabel("You Win")
         self.win_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -62,11 +62,13 @@ class MainWindow(QMainWindow):
         keyboard_layout = QGridLayout(self.keyboard_widget)
 
         
-
+        self.letter_buttons = {}
         for index, letter in enumerate("abcdefghijklmnopqrstuvwxyz"):
             row, column = divmod(index, 7)
             button = QPushButton(letter.upper())
             keyboard_layout.addWidget(button, row, column)
+            self.letter_buttons[letter] = button
+            button.setStyleSheet("background-color: #333333 ; border-radius: 8px;")
             button.clicked.connect(
                 lambda check=False, ch=letter: self.process_guess(ch)#*
             )
@@ -89,7 +91,7 @@ class MainWindow(QMainWindow):
 
         #game screen
         layout.addWidget(self.word_label)
-        layout.addWidget(self.mistakes_label)
+        status_layout = QVBoxLayout()
         layout.addWidget(self.guesses)
         layout.addWidget(self.guess_input)
         layout.addWidget(self.enter_guess_button)
@@ -115,7 +117,6 @@ class MainWindow(QMainWindow):
         self.guess_input.hide()
         self.enter_guess_button.hide()
         self.guesses.hide()
-        self.mistakes_label.hide()
         self.win_label.hide()
         self.play_again_button.hide()
         self.play_button.hide()
@@ -139,16 +140,17 @@ class MainWindow(QMainWindow):
         self.game = Hangman(diff)
         print(self.game.blanks)
 
+        for button in self.letter_buttons.values():
+            button.setStyleSheet("background-color: #333333; border-radius: 8px;") 
+
         self.word_label.setText(" ".join(self.game.blanks))
-        self.guesses.setText(f"Letters Guessed: {" ".join(self.game.guess_letters)}")
-        self.mistakes_label.setText(f"{self.game.mistakes}/6 Mistakes")
+        self.guesses.setText(f"{self.game.mistakes}/6 Mistakes\nLetters Guessed: {" ".join(self.game.guess_letters)}")
 
         self.keyboard_widget.show()
         self.word_label.show()
         self.guesses.show()
         self.guess_input.show()
         self.enter_guess_button.show()
-        self.mistakes_label.show()
         
         
         
@@ -165,11 +167,15 @@ class MainWindow(QMainWindow):
         if guess not in self.game.guess_letters:
             
         
-        
-            self.game.check_guess(guess, self.game) #check if you won
+            
+            self.game.check_guess(guess, self.game) #check if you got a letter or word right
             self.word_label.setText(" ".join(self.game.blanks))
-            self.guesses.setText(f"Wrong Letters Guessed: {" ".join(self.game.guess_letters)}")
-            self.mistakes_label.setText(f"{self.game.mistakes}/6 Mistakes")
+            self.guesses.setText(f"{self.game.mistakes}/6 Mistakes\nWrong Letters Guessed: {" ".join(self.game.guess_letters)}")
+            if len(guess) == 1:
+                if guess in self.game.word:
+                    self.letter_buttons[guess].setStyleSheet("background-color: green; border-radius: 8px;")
+                else: 
+                    self.letter_buttons[guess].setStyleSheet("background-color: red; border-radius: 8px;")
             if self.game.check_win():
                 self.hide_widgets()                
                 self.win_label.show()
