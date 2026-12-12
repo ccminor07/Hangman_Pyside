@@ -11,6 +11,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Hangman")
         self.setGeometry(100, 100, 600, 400)
         self.label = QLabel("Guess The Word")
+        font = self.label.font()
+        font.setPointSize(30)
+        self.label.setFont(font)
         self.play_button = QPushButton("Play Game")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         central_widget = QWidget()
@@ -19,6 +22,10 @@ class MainWindow(QMainWindow):
         self.play_button.clicked.connect(self.start_game)
 
         self.difficulty_prompt = QLabel("Select Difficulty")
+        font = self.difficulty_prompt.font()
+        font.setPointSize(30)
+        self.difficulty_prompt.setFont(font)
+
         self.difficulty_prompt.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.easy_button = QPushButton("Easy")
         self.normal_button = QPushButton("Normal")
@@ -91,7 +98,6 @@ class MainWindow(QMainWindow):
 
         #game screen
         layout.addWidget(self.word_label)
-        status_layout = QVBoxLayout()
         layout.addWidget(self.guesses)
         layout.addWidget(self.guess_input)
         layout.addWidget(self.enter_guess_button)
@@ -138,7 +144,6 @@ class MainWindow(QMainWindow):
     def choose_difficulty(self, diff):
         self.hide_widgets()
         self.game = Hangman(diff)
-        print(self.game.blanks)
 
         for button in self.letter_buttons.values():
             button.setStyleSheet("background-color: #333333; border-radius: 8px;") 
