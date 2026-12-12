@@ -24,9 +24,17 @@ class Hangman:
     def check_lose(self):
         if self.mistakes == 6:
             print("you lose")
+            return True
+        else:
+            return False
         
     def check_win(self):
-        pass
+        if "_" in self.blanks:
+            return False
+        else:
+            print("you win")
+            return True
+            
 
 
 
@@ -45,6 +53,8 @@ class Hangman:
 
 
     def check_guess(self, guess, game):
+        #if len(guess) == 1 and guess not in self.word:#move this to game.py
+            #self.guess_letters.append(guess)
         if len(guess) == 1:
             #put the letter into the right spot and checks if its in the word more than once
             if guess in self.word:
@@ -52,11 +62,13 @@ class Hangman:
                 print("guessed right")
                 for i in self.word:
                     if i == guess:
-                        self.blanks[n] = guess                    
+                        
+                        self.blanks[n] = guess                   
                     n +=1
                 
             else:
                 self.mistakes +=1
+                self.guess_letters.append(guess)
         else:
             if self.word == guess:
                 self.blanks.clear()
@@ -64,3 +76,4 @@ class Hangman:
                     game.blanks.append(guess[i])
             else:
                 self.mistakes +=1
+        
