@@ -68,6 +68,9 @@ class MainWindow(QMainWindow):
         self.keyboard_widget = QWidget()
         keyboard_layout = QGridLayout(self.keyboard_widget)
 
+        self.delete_button = QPushButton("Delete")
+        self.delete_button.clicked.connect(self.delete_letter)
+
         
         self.letter_buttons = {}
         for index, letter in enumerate("abcdefghijklmnopqrstuvwxyz"):
@@ -101,6 +104,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.guesses)
         layout.addWidget(self.guess_input)
         layout.addWidget(self.enter_guess_button)
+        layout.addWidget(self.delete_button)
         layout.addWidget(self.keyboard_widget)
 
         #win and lose screen
@@ -130,6 +134,7 @@ class MainWindow(QMainWindow):
         self.lose_label.hide()
         self.close_button.hide()
         self.keyboard_widget.hide()
+        self.delete_button.hide()
         
 
     def start_game(self):
@@ -156,6 +161,7 @@ class MainWindow(QMainWindow):
         self.guesses.show()
         self.guess_input.show()
         self.enter_guess_button.show()
+        self.delete_button.show()
         
         
         
@@ -199,3 +205,6 @@ class MainWindow(QMainWindow):
             
     def process_guess(self, ch):
         self.guess_input.insert(ch)
+
+    def delete_letter(self):
+        self.guess_input.backspace()
